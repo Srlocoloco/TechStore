@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Usuários - Admin TechStore</title>
+    <link rel="stylesheet" href="Style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .sidebar-nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 15px 20px;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background-color: rgba(255,255,255,0.1);
+            border-left-color: #fff;
+        }
+
+        .sidebar-nav i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 20px;
+        }
+
+        .page-header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            color: #333;
+            font-size: 2rem;
+        }
+
+        .page-header p {
+            margin: 5px 0 0;
+            color: #666;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .filters-container {
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 40px 12px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            font-size: 14px;
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+        }
+
+        .filter-select {
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .table-container {
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .table th,
+        .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .badge-inactive {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-admin {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .badge-user {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            opacity: 0.7;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-card i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            font-size: 2rem;
+            color: #333;
+        }
+
+        .stat-card p {
+            margin: 5px 0 0;
+            color: #666;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .filters-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-cogs"></i> Admin Panel</h2>
+            </div>
+            <div class="sidebar-nav">
+                <a href="admin.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="categorias.html"><i class="fas fa-tags"></i> Categorias</a>
+                <a href="produtos.html"><i class="fas fa-box"></i> Produtos</a>
+                <a href="pedidos.html"><i class="fas fa-shopping-cart"></i> Pedidos</a>
+                <a href="usuarios.html" class="active"><i class="fas fa-users"></i> Usuários</a>
+                <a href="configuracoes.html"><i class="fas fa-cog"></i> Configurações</a>
+                <a href="indexs.html"><i class="fas fa-arrow-left"></i> Voltar ao Site</a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1><i class="fas fa-users"></i> Gestão de Usuários</h1>
+                <p>Administre as contas de usuários da sua loja</p>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-users"></i>
+                    <h3 id="totalUsuarios">0</h3>
+                    <p>Total de Usuários</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-user-check"></i>
+                    <h3 id="usuariosAtivos">0</h3>
+                    <p>Usuários Ativos</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-user-shield"></i>
+                    <h3 id="administradores">0</h3>
+                    <p>Administradores</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-user-plus"></i>
+                    <h3 id="novosUsuarios">0</h3>
+                    <p>Novos (30 dias)</p>
+                </div>
+            </div>
+
+            <!-- Users Management -->
+            <div class="content-card">
+                <div class="card-header">
+                    <h2>Lista de Usuários</h2>
+                    <div>
+                        <button class="btn btn-primary" onclick="abrirModalUsuario()">
+                            <i class="fas fa-plus"></i> Novo Usuário
+                        </button>
+                        <button class="btn btn-success" onclick="exportarUsuarios()">
+                            <i class="fas fa-download"></i> Exportar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-container">
+                    <div class="search-box">
+                        <input type="text" id="searchUsuario" placeholder="Buscar usuários..." onkeyup="buscarUsuarios()">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <select id="filtroTipo" class="filter-select" onchange="filtrarPorTipo()">
+                        <option value="">Todos os Tipos</option>
+                        <option value="admin">Administrador</option>
+                        <option value="user">Usuário</option>
+                    </select>
+                    <select id="filtroStatus" class="filter-select" onchange="filtrarPorStatus()">
+                        <option value="">Todos os Status</option>
+                        <option value="ativo">Ativo</option>
+                        <option value="inativo">Inativo</option>
+                    </select>
+                </div>
+
+                <!-- Users Table -->
+                <div class="table-container">
+                    <table class="table" id="tabelaUsuarios">
+                        <thead>
+                            <tr>
+                                <th>Avatar</th>
+                                <th>Nome</th>
+                                <th>Email</th>
+                                <th>Tipo</th>
+                                <th>Status</th>
+                                <th>Data Cadastro</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Usuários serão carregados aqui -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal para Adicionar/Editar Usuário -->
+    <div id="modalUsuario" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitulo">Novo Usuário</h3>
+                <span class="close" onclick="fecharModalUsuario()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="formUsuario">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nomeUsuario">Nome Completo</label>
+                            <input type="text" id="nomeUsuario" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="emailUsuario">Email</label>
+                            <input type="email" id="emailUsuario" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="telefoneUsuario">Telefone</label>
+                            <input type="tel" id="telefoneUsuario">
+                        </div>
+                        <div class="form-group">
+                            <label for="tipoUsuario">Tipo de Usuário</label>
+                            <select id="tipoUsuario" required>
+                                <option value="">Selecione...</option>
+                                <option value="user">Usuário</option>
+                                <option value="admin">Administrador</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="senhaUsuario">Senha</label>
+                            <input type="password" id="senhaUsuario" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="statusUsuario">Status</label>
+                            <select id="statusUsuario" required>
+                                <option value="">Selecione...</option>
+                                <option value="ativo">Ativo</option>
+                                <option value="inativo">Inativo</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="enderecoUsuario">Endereço</label>
+                        <textarea id="enderecoUsuario" rows="3" placeholder="Endereço completo (opcional)"></textarea>
+                    </div>
+
+                    <div style="text-align: right; margin-top: 20px;">
+                        <button type="button" class="btn btn-secondary" onclick="fecharModalUsuario()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Salvar Usuário</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados dos usuários (simulando localStorage)
+        let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [
+            {
+                id: 1,
+                nome: 'Admin Sistema',
+                email: 'admin@techstore.com',
+                telefone: '(11) 99999-9999',
+                tipo: 'admin',
+                status: 'ativo',
+                dataCadastro: '2024-01-01',
+                endereco: 'Rua Principal, 123 - São Paulo, SP'
+            },
+            {
+                id: 2,
+                nome: 'João Silva',
+                email: 'joao@email.com',
+                telefone: '(11) 88888-8888',
+                tipo: 'user',
+                status: 'ativo',
+                dataCadastro: '2024-01-15',
+                endereco: 'Rua das Flores, 456 - São Paulo, SP'
+            },
+            {
+                id: 3,
+                nome: 'Maria Santos',
+                email: 'maria@email.com',
+                telefone: '(11) 77777-7777',
+                tipo: 'user',
+                status: 'ativo',
+                dataCadastro: '2024-01-10',
+                endereco: 'Av. Paulista, 789 - São Paulo, SP'
+            },
+            {
+                id: 4,
+                nome: 'Pedro Costa',
+                email: 'pedro@email.com',
+                telefone: '(11) 66666-6666',
+                tipo: 'user',
+                status: 'inativo',
+                dataCadastro: '2024-01-05',
+                endereco: 'Rua Augusta, 321 - São Paulo, SP'
+            }
+        ];
+
+        let usuarioEditando = null;
+
+        // Inicializar página
+        document.addEventListener('DOMContentLoaded', function() {
+            carregarUsuarios();
+            atualizarEstatisticas();
+        });
+
+        // Carregar usuários na tabela
+        function carregarUsuarios() {
+            const tbody = document.querySelector('#tabelaUsuarios tbody');
+            tbody.innerHTML = '';
+
+            usuarios.forEach(usuario => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="user-avatar">
+                            ${usuario.nome.charAt(0).toUpperCase()}
+                        </div>
+                    </td>
+                    <td>${usuario.nome}</td>
+                    <td>${usuario.email}</td>
+                    <td>
+                        <span class="badge ${usuario.tipo === 'admin' ? 'badge-admin' : 'badge-user'}">
+                            ${usuario.tipo === 'admin' ? 'Administrador' : 'Usuário'}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge ${usuario.status === 'ativo' ? 'badge-active' : 'badge-inactive'}">
+                            ${usuario.status === 'ativo' ? 'Ativo' : 'Inativo'}
+                        </span>
+                    </td>
+                    <td>${formatarData(usuario.dataCadastro)}</td>
+                    <td>
+                        <button class="btn btn-info btn-sm" onclick="editarUsuario(${usuario.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-warning btn-sm" onclick="alternarStatus(${usuario.id})">
+                            <i class="fas fa-power-off"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="excluirUsuario(${usuario.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Funções auxiliares
+        function formatarData(data) {
+            return new Date(data).toLocaleDateString('pt-BR');
+        }
+
+        function gerarId() {
+            return Math.max(...usuarios.map(u => u.id), 0) + 1;
+        }
+
+        // Atualizar estatísticas
+        function atualizarEstatisticas() {
+            const total = usuarios.length;
+            const ativos = usuarios.filter(u => u.status === 'ativo').length;
+            const admins = usuarios.filter(u => u.tipo === 'admin').length;
+            
+            // Novos usuários nos últimos 30 dias
+            const dataLimite = new Date();
+            dataLimite.setDate(dataLimite.getDate() - 30);
+            const novos = usuarios.filter(u => new Date(u.dataCadastro) >= dataLimite).length;
+
+            document.getElementById('totalUsuarios').textContent = total;
+            document.getElementById('usuariosAtivos').textContent = ativos;
+            document.getElementById('administradores').textContent = admins;
+            document.getElementById('novosUsuarios').textContent = novos;
+        }
+
+        // Buscar usuários
+        function buscarUsuarios() {
+            const termo = document.getElementById('searchUsuario').value.toLowerCase();
+            const rows = document.querySelectorAll('#tabelaUsuarios tbody tr');
+
+            rows.forEach(row => {
+                const texto = row.textContent.toLowerCase();
+                row.style.display = texto.includes(termo) ? '' : 'none';
+            });
+        }
+
+        // Filtrar por tipo
+        function filtrarPorTipo() {
+            const tipo = document.getElementById('filtroTipo').value;
+            const rows = document.querySelectorAll('#tabelaUsuarios tbody tr');
+
+            rows.forEach(row => {
+                const tipoRow = row.cells[3].textContent.toLowerCase();
+                const mostrar = !tipo || tipoRow.includes(tipo === 'admin' ? 'administrador' : 'usuário');
+                row.style.display = mostrar ? '' : 'none';
+            });
+        }
+
+        // Filtrar por status
+        function filtrarPorStatus() {
+            const status = document.getElementById('filtroStatus').value;
+            const rows = document.querySelectorAll('#tabelaUsuarios tbody tr');
+
+            rows.forEach(row => {
+                const statusRow = row.cells[4].textContent.toLowerCase();
+                row.style.display = !status || statusRow.includes(status) ? '' : 'none';
+            });
+        }
+
+        // Abrir modal para novo usuário
+        function abrirModalUsuario() {
+            usuarioEditando = null;
+            document.getElementById('modalTitulo').textContent = 'Novo Usuário';
+            document.getElementById('formUsuario').reset();
+            document.getElementById('modalUsuario').style.display = 'block';
+        }
+
+        // Editar usuário
+        function editarUsuario(id) {
+            const usuario = usuarios.find(u => u.id === id);
+            if (!usuario) return;
+
+            usuarioEditando = usuario;
+            document.getElementById('modalTitulo').textContent = 'Editar Usuário';
+            
+            // Preencher formulário
+            document.getElementById('nomeUsuario').value = usuario.nome;
+            document.getElementById('emailUsuario').value = usuario.email;
+            document.getElementById('telefoneUsuario').value = usuario.telefone;
+            document.getElementById('tipoUsuario').value = usuario.tipo;
+            document.getElementById('statusUsuario').value = usuario.status;
+            document.getElementById('enderecoUsuario').value = usuario.endereco || '';
+            document.getElementById('senhaUsuario').value = ''; // Não mostrar senha atual
+            
+            document.getElementById('modalUsuario').style.display = 'block';
+        }
+
+        // Fechar modal
+        function fecharModalUsuario() {
+            document.getElementById('modalUsuario').style.display = 'none';
+            usuarioEditando = null;
+        }
+
+        // Salvar usuário
+        document.getElementById('formUsuario').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const dadosUsuario = {
+                nome: document.getElementById('nomeUsuario').value,
+                email: document.getElementById('emailUsuario').value,
+                telefone: document.getElementById('telefoneUsuario').value,
+                tipo: document.getElementById('tipoUsuario').value,
+                status: document.getElementById('statusUsuario').value,
+                endereco: document.getElementById('enderecoUsuario').value
+            };
+
+            if (usuarioEditando) {
+                // Editar usuário existente
+                const index = usuarios.findIndex(u => u.id === usuarioEditando.id);
+                if (index !== -1) {
+                    usuarios[index] = { ...usuarios[index], ...dadosUsuario };
+                    alert('Usuário atualizado com sucesso!');
+                }
+            } else {
+                // Criar novo usuário
+                const novoUsuario = {
+                    id: gerarId(),
+                    ...dadosUsuario,
+                    dataCadastro: new Date().toISOString().split('T')[0]
+                };
+                usuarios.push(novoUsuario);
+                alert('Usuário criado com sucesso!');
+            }
+
+            localStorage.setItem('usuarios', JSON.stringify(usuarios));
+            carregarUsuarios();
+            atualizarEstatisticas();
+            fecharModalUsuario();
+        });
+
+        // Alternar status do usuário
+        function alternarStatus(id) {
+            const usuario = usuarios.find(u => u.id === id);
+            if (!usuario) return;
+
+            const novoStatus = usuario.status === 'ativo' ? 'inativo' : 'ativo';
+            const confirmacao = confirm(`Deseja ${novoStatus === 'ativo' ? 'ativar' : 'desativar'} o usuário ${usuario.nome}?`);
+            
+            if (confirmacao) {
+                usuario.status = novoStatus;
+                localStorage.setItem('usuarios', JSON.stringify(usuarios));
+                carregarUsuarios();
+                atualizarEstatisticas();
+                alert(`Usuário ${novoStatus === 'ativo' ? 'ativado' : 'desativado'} com sucesso!`);
+            }
+        }
+
+        // Excluir usuário
+        function excluirUsuario(id) {
+            const usuario = usuarios.find(u => u.id === id);
+            if (!usuario) return;
+
+            const confirmacao = confirm(`Tem certeza que deseja excluir o usuário ${usuario.nome}?`);
+            
+            if (confirmacao) {
+                usuarios = usuarios.filter(u => u.id !== id);
+                localStorage.setItem('usuarios', JSON.stringify(usuarios));
+                carregarUsuarios();
+                atualizarEstatisticas();
+                alert('Usuário excluído com sucesso!');
+            }
+        }
+
+        // Exportar usuários
+        function exportarUsuarios() {
+            const csv = gerarCSV();
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'usuarios.csv';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Gerar CSV
+        function gerarCSV() {
+            const headers = ['ID', 'Nome', 'Email', 'Telefone', 'Tipo', 'Status', 'Data Cadastro', 'Endereço'];
+            let csv = headers.join(',') + '\n';
+
+            usuarios.forEach(usuario => {
+                const row = [
+                    usuario.id,
+                    `"${usuario.nome}"`,
+                    usuario.email,
+                    usuario.telefone,
+                    usuario.tipo,
+                    usuario.status,
+                    usuario.dataCadastro,
+                    `"${usuario.endereco || ''}"`
+                ];
+                csv += row.join(',') + '\n';
+            });
+
+            return csv;
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('modalUsuario');
+            if (event.target === modal) {
+                fecharModalUsuario();
+            }
+        }
+    </script>
+</body>
+</html>

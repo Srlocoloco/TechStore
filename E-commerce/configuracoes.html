@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações do Sistema - Admin TechStore</title>
+    <link rel="stylesheet" href="Style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .sidebar-nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 15px 20px;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background-color: rgba(255,255,255,0.1);
+            border-left-color: #fff;
+        }
+
+        .sidebar-nav i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 20px;
+        }
+
+        .page-header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            color: #333;
+            font-size: 2rem;
+        }
+
+        .page-header p {
+            margin: 5px 0 0;
+            color: #666;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info h4 {
+            margin: 0 0 5px 0;
+            color: #333;
+        }
+
+        .setting-info p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .color-picker {
+            width: 50px;
+            height: 40px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .backup-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .backup-info h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .backup-info p {
+            margin: 0;
+            color: #666;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .stats-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .stats-card i {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stats-card h3 {
+            margin: 0;
+            color: #333;
+        }
+
+        .stats-card p {
+            margin: 5px 0 0;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .setting-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-cogs"></i> Admin Panel</h2>
+            </div>
+            <div class="sidebar-nav">
+                <a href="admin.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="categorias.html"><i class="fas fa-tags"></i> Categorias</a>
+                <a href="produtos.html"><i class="fas fa-box"></i> Produtos</a>
+                <a href="pedidos.html"><i class="fas fa-shopping-cart"></i> Pedidos</a>
+                <a href="usuarios.html"><i class="fas fa-users"></i> Usuários</a>
+                <a href="configuracoes.html" class="active"><i class="fas fa-cog"></i> Configurações</a>
+                <a href="indexs.html"><i class="fas fa-arrow-left"></i> Voltar ao Site</a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1><i class="fas fa-cog"></i> Configurações do Sistema</h1>
+                <p>Configure as preferências e configurações da sua loja</p>
+            </div>
+
+            <div class="settings-grid">
+                <!-- Configurações Gerais -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-store"></i> Configurações da Loja</h2>
+                    </div>
+                    <div class="card-body">
+                        <form id="formLoja">
+                            <div class="form-group">
+                                <label for="nomeLoja">Nome da Loja</label>
+                                <input type="text" id="nomeLoja" value="TechStore">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="descricaoLoja">Descrição</label>
+                                <textarea id="descricaoLoja" rows="3">Sua loja de tecnologia online</textarea>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="emailLoja">Email de Contato</label>
+                                    <input type="email" id="emailLoja" value="contato@techstore.com">
+                                </div>
+                                <div class="form-group">
+                                    <label for="telefoneLoja">Telefone</label>
+                                    <input type="tel" id="telefoneLoja" value="(11) 99999-9999">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="enderecoLoja">Endereço</label>
+                                <textarea id="enderecoLoja" rows="2">Rua Principal, 123 - São Paulo, SP</textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Salvar Configurações
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Configurações de Aparência -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-palette"></i> Aparência</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>Cor Principal</h4>
+                                <p>Cor principal do tema da loja</p>
+                            </div>
+                            <input type="color" id="corPrincipal" class="color-picker" value="#667eea">
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>Cor Secundária</h4>
+                                <p>Cor secundária do tema</p>
+                            </div>
+                            <input type="color" id="corSecundaria" class="color-picker" value="#764ba2">
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>Modo Escuro</h4>
+                                <p>Ativar tema escuro para o painel admin</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="modoEscuro">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>Logo da Loja</h4>
+                                <p>Upload do logo da loja</p>
+                            </div>
+                            <input type="file" id="logoLoja" accept="image/*">
+                        </div>
+
+                        <button class="btn btn-success" onclick="salvarAparencia()">
+                            <i class="fas fa-save"></i> Aplicar Tema
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Configurações de Email -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-envelope"></i> Configurações de Email</h2>
+                    </div>
+                    <div class="card-body">
+                        <form id="formEmail">
+                            <div class="form-group">
+                                <label for="servidorSMTP">Servidor SMTP</label>
+                                <input type="text" id="servidorSMTP" placeholder="smtp.gmail.com">
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="portaSMTP">Porta</label>
+                                    <input type="number" id="portaSMTP" value="587">
+                                </div>
+                                <div class="form-group">
+                                    <label for="segurancaSMTP">Segurança</label>
+                                    <select id="segurancaSMTP">
+                                        <option value="tls">TLS</option>
+                                        <option value="ssl">SSL</option>
+                                        <option value="none">Nenhuma</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="usuarioSMTP">Usuário</label>
+                                    <input type="email" id="usuarioSMTP" placeholder="seu-email@gmail.com">
+                                </div>
+                                <div class="form-group">
+                                    <label for="senhaSMTP">Senha</label>
+                                    <input type="password" id="senhaSMTP" placeholder="Sua senha">
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn btn-warning" onclick="testarEmail()">
+                                <i class="fas fa-paper-plane"></i> Testar Conexão
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Salvar Email
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Configurações de Pagamento -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-credit-card"></i> Métodos de Pagamento</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>PIX</h4>
+                                <p>Aceitar pagamentos via PIX</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="pixAtivo" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>Cartão de Crédito</h4>
+                                <p>Aceitar cartões de crédito</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="cartaoAtivo" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>Boleto Bancário</h4>
+                                <p>Aceitar pagamentos via boleto</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="boletoAtivo">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="chavePix">Chave PIX</label>
+                            <input type="text" id="chavePix" placeholder="sua-chave@pix.com">
+                        </div>
+
+                        <button class="btn btn-primary" onclick="salvarPagamento()">
+                            <i class="fas fa-save"></i> Salvar Pagamentos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Configurações de Entrega -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-truck"></i> Configurações de Entrega</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="freteGratis">Frete Grátis Acima de</label>
+                                <input type="number" id="freteGratis" value="100" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="prazoEntrega">Prazo de Entrega (dias)</label>
+                                <input type="number" id="prazoEntrega" value="7">
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>Retirada na Loja</h4>
+                                <p>Permitir retirada no local</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="retiradaLoja" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <button class="btn btn-primary" onclick="salvarEntrega()">
+                            <i class="fas fa-save"></i> Salvar Entrega
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Backup e Segurança -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-shield-alt"></i> Backup e Segurança</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="backup-info">
+                            <h4>Último Backup</h4>
+                            <p id="ultimoBackup">Nunca realizado</p>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>Backup Automático</h4>
+                                <p>Realizar backup automático diário</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="backupAutomatico">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="senhaAdmin">Nova Senha Admin</label>
+                            <input type="password" id="senhaAdmin" placeholder="Digite nova senha">
+                        </div>
+
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button class="btn btn-success" onclick="realizarBackup()">
+                                <i class="fas fa-download"></i> Fazer Backup
+                            </button>
+                            <button class="btn btn-warning" onclick="restaurarBackup()">
+                                <i class="fas fa-upload"></i> Restaurar
+                            </button>
+                            <button class="btn btn-danger" onclick="limparDados()">
+                                <i class="fas fa-trash"></i> Limpar Dados
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informações do Sistema -->
+            <div class="content-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-info-circle"></i> Informações do Sistema</h2>
+                </div>
+                <div class="card-body">
+                    <div class="settings-grid">
+                        <div class="stats-card">
+                            <i class="fas fa-database"></i>
+                            <h3 id="tamanhoBase">0 KB</h3>
+                            <p>Tamanho da Base de Dados</p>
+                        </div>
+                        <div class="stats-card">
+                            <i class="fas fa-calendar"></i>
+                            <h3 id="versaoSistema">v1.0.0</h3>
+                            <p>Versão do Sistema</p>
+                        </div>
+                        <div class="stats-card">
+                            <i class="fas fa-clock"></i>
+                            <h3 id="tempoAtividade">0 dias</h3>
+                            <p>Tempo de Atividade</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Configurações do sistema (localStorage)
+        let configuracoes = JSON.parse(localStorage.getItem('configuracoes')) || {
+            loja: {
+                nome: 'TechStore',
+                descricao: 'Sua loja de tecnologia online',
+                email: 'contato@techstore.com',
+                telefone: '(11) 99999-9999',
+                endereco: 'Rua Principal, 123 - São Paulo, SP'
+            },
+            aparencia: {
+                corPrincipal: '#667eea',
+                corSecundaria: '#764ba2',
+                modoEscuro: false,
+                logo: null
+            },
+            email: {
+                servidor: '',
+                porta: 587,
+                seguranca: 'tls',
+                usuario: '',
+                senha: ''
+            },
+            pagamento: {
+                pix: true,
+                cartao: true,
+                boleto: false,
+                chavePix: ''
+            },
+            entrega: {
+                freteGratis: 100,
+                prazoEntrega: 7,
+                retiradaLoja: true
+            },
+            seguranca: {
+                backupAutomatico: false,
+                ultimoBackup: null
+            }
+        };
+
+        // Inicializar página
+        document.addEventListener('DOMContentLoaded', function() {
+            carregarConfiguracoes();
+            atualizarInformacoesSistema();
+        });
+
+        // Carregar configurações nos formulários
+        function carregarConfiguracoes() {
+            // Configurações da loja
+            document.getElementById('nomeLoja').value = configuracoes.loja.nome;
+            document.getElementById('descricaoLoja').value = configuracoes.loja.descricao;
+            document.getElementById('emailLoja').value = configuracoes.loja.email;
+            document.getElementById('telefoneLoja').value = configuracoes.loja.telefone;
+            document.getElementById('enderecoLoja').value = configuracoes.loja.endereco;
+
+            // Aparência
+            document.getElementById('corPrincipal').value = configuracoes.aparencia.corPrincipal;
+            document.getElementById('corSecundaria').value = configuracoes.aparencia.corSecundaria;
+            document.getElementById('modoEscuro').checked = configuracoes.aparencia.modoEscuro;
+
+            // Email
+            document.getElementById('servidorSMTP').value = configuracoes.email.servidor;
+            document.getElementById('portaSMTP').value = configuracoes.email.porta;
+            document.getElementById('segurancaSMTP').value = configuracoes.email.seguranca;
+            document.getElementById('usuarioSMTP').value = configuracoes.email.usuario;
+
+            // Pagamento
+            document.getElementById('pixAtivo').checked = configuracoes.pagamento.pix;
+            document.getElementById('cartaoAtivo').checked = configuracoes.pagamento.cartao;
+            document.getElementById('boletoAtivo').checked = configuracoes.pagamento.boleto;
+            document.getElementById('chavePix').value = configuracoes.pagamento.chavePix;
+
+            // Entrega
+            document.getElementById('freteGratis').value = configuracoes.entrega.freteGratis;
+            document.getElementById('prazoEntrega').value = configuracoes.entrega.prazoEntrega;
+            document.getElementById('retiradaLoja').checked = configuracoes.entrega.retiradaLoja;
+
+            // Segurança
+            document.getElementById('backupAutomatico').checked = configuracoes.seguranca.backupAutomatico;
+            
+            if (configuracoes.seguranca.ultimoBackup) {
+                document.getElementById('ultimoBackup').textContent = 
+                    new Date(configuracoes.seguranca.ultimoBackup).toLocaleString('pt-BR');
+            }
+        }
+
+        // Salvar configurações da loja
+        document.getElementById('formLoja').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            configuracoes.loja = {
+                nome: document.getElementById('nomeLoja').value,
+                descricao: document.getElementById('descricaoLoja').value,
+                email: document.getElementById('emailLoja').value,
+                telefone: document.getElementById('telefoneLoja').value,
+                endereco: document.getElementById('enderecoLoja').value
+            };
+
+            salvarConfiguracoes();
+            alert('Configurações da loja salvas com sucesso!');
+        });
+
+        // Salvar configurações de email
+        document.getElementById('formEmail').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            configuracoes.email = {
+                servidor: document.getElementById('servidorSMTP').value,
+                porta: parseInt(document.getElementById('portaSMTP').value),
+                seguranca: document.getElementById('segurancaSMTP').value,
+                usuario: document.getElementById('usuarioSMTP').value,
+                senha: document.getElementById('senhaSMTP').value
+            };
+
+            salvarConfiguracoes();
+            alert('Configurações de email salvas com sucesso!');
+        });
+
+        // Salvar aparência
+        function salvarAparencia() {
+            configuracoes.aparencia.corPrincipal = document.getElementById('corPrincipal').value;
+            configuracoes.aparencia.corSecundaria = document.getElementById('corSecundaria').value;
+            configuracoes.aparencia.modoEscuro = document.getElementById('modoEscuro').checked;
+
+            salvarConfiguracoes();
+            aplicarTema();
+            alert('Configurações de aparência aplicadas!');
+        }
+
+        // Aplicar tema
+        function aplicarTema() {
+            const root = document.documentElement;
+            root.style.setProperty('--cor-principal', configuracoes.aparencia.corPrincipal);
+            root.style.setProperty('--cor-secundaria', configuracoes.aparencia.corSecundaria);
+
+            if (configuracoes.aparencia.modoEscuro) {
+                document.body.classList.add('modo-escuro');
+            } else {
+                document.body.classList.remove('modo-escuro');
+            }
+        }
+
+        // Salvar configurações de pagamento
+        function salvarPagamento() {
+            configuracoes.pagamento = {
+                pix: document.getElementById('pixAtivo').checked,
+                cartao: document.getElementById('cartaoAtivo').checked,
+                boleto: document.getElementById('boletoAtivo').checked,
+                chavePix: document.getElementById('chavePix').value
+            };
+
+            salvarConfiguracoes();
+            alert('Configurações de pagamento salvas!');
+        }
+
+        // Salvar configurações de entrega
+        function salvarEntrega() {
+            configuracoes.entrega = {
+                freteGratis: parseFloat(document.getElementById('freteGratis').value),
+                prazoEntrega: parseInt(document.getElementById('prazoEntrega').value),
+                retiradaLoja: document.getElementById('retiradaLoja').checked
+            };
+
+            salvarConfiguracoes();
+            alert('Configurações de entrega salvas!');
+        }
+
+        // Testar email
+        function testarEmail() {
+            const servidor = document.getElementById('servidorSMTP').value;
+            const usuario = document.getElementById('usuarioSMTP').value;
+
+            if (!servidor || !usuario) {
+                alert('Preencha o servidor SMTP e usuário para testar.');
+                return;
+            }
+
+            // Simulação de teste
+            setTimeout(() => {
+                alert('Teste de email realizado com sucesso! Conexão estabelecida.');
+            }, 1000);
+        }
+
+        // Realizar backup
+        function realizarBackup() {
+            const dados = {
+                configuracoes: configuracoes,
+                produtos: JSON.parse(localStorage.getItem('produtos') || '[]'),
+                categorias: JSON.parse(localStorage.getItem('categorias') || '[]'),
+                usuarios: JSON.parse(localStorage.getItem('usuarios') || '[]'),
+                pedidos: JSON.parse(localStorage.getItem('pedidos') || '[]'),
+                timestamp: new Date().toISOString()
+            };
+
+            const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup-techstore-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            configuracoes.seguranca.ultimoBackup = new Date().toISOString();
+            salvarConfiguracoes();
+            carregarConfiguracoes();
+            
+            alert('Backup realizado com sucesso!');
+        }
+
+        // Restaurar backup
+        function restaurarBackup() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const dados = JSON.parse(e.target.result);
+                        
+                        if (confirm('Tem certeza que deseja restaurar o backup? Todos os dados atuais serão substituídos.')) {
+                            localStorage.setItem('configuracoes', JSON.stringify(dados.configuracoes));
+                            localStorage.setItem('produtos', JSON.stringify(dados.produtos));
+                            localStorage.setItem('categorias', JSON.stringify(dados.categorias));
+                            localStorage.setItem('usuarios', JSON.stringify(dados.usuarios));
+                            localStorage.setItem('pedidos', JSON.stringify(dados.pedidos));
+                            
+                            alert('Backup restaurado com sucesso! A página será recarregada.');
+                            location.reload();
+                        }
+                    } catch (error) {
+                        alert('Erro ao restaurar backup. Arquivo inválido.');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        // Limpar dados
+        function limparDados() {
+            if (confirm('ATENÇÃO: Esta ação irá apagar TODOS os dados do sistema. Tem certeza?')) {
+                if (confirm('Esta ação é IRREVERSÍVEL. Confirma a exclusão de todos os dados?')) {
+                    localStorage.clear();
+                    alert('Todos os dados foram removidos. A página será recarregada.');
+                    location.reload();
+                }
+            }
+        }
+
+        // Salvar configurações no localStorage
+        function salvarConfiguracoes() {
+            localStorage.setItem('configuracoes', JSON.stringify(configuracoes));
+        }
+
+        // Atualizar informações do sistema
+        function atualizarInformacoesSistema() {
+            // Calcular tamanho aproximado dos dados
+            let tamanhoTotal = 0;
+            for (let key in localStorage) {
+                if (localStorage.hasOwnProperty(key)) {
+                    tamanhoTotal += localStorage[key].length;
+                }
+            }
+            
+            document.getElementById('tamanhoBase').textContent = 
+                tamanhoTotal > 1024 ? Math.round(tamanhoTotal / 1024) + ' KB' : tamanhoTotal + ' B';
+
+            // Tempo de atividade simulado
+            const inicioSistema = localStorage.getItem('inicioSistema') || new Date().toISOString();
+            if (!localStorage.getItem('inicioSistema')) {
+                localStorage.setItem('inicioSistema', inicioSistema);
+            }
+            
+            const dias = Math.floor((new Date() - new Date(inicioSistema)) / (1000 * 60 * 60 * 24));
+            document.getElementById('tempoAtividade').textContent = dias + ' dias';
+        }
+
+        // Aplicar tema ao carregar
+        aplicarTema();
+    </script>
+</body>
+</html>

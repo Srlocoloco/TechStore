@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Pedidos - Admin TechStore</title>
+    <link rel="stylesheet" href="Style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .sidebar-nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 15px 20px;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background-color: rgba(255,255,255,0.1);
+            border-left-color: #fff;
+        }
+
+        .sidebar-nav i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 20px;
+        }
+
+        .page-header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            color: #333;
+            font-size: 2rem;
+        }
+
+        .page-header p {
+            margin: 5px 0 0;
+            color: #666;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .filters-container {
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 40px 12px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            font-size: 14px;
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+        }
+
+        .filter-select {
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .table-container {
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .table th,
+        .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-processing {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+
+        .badge-shipped {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .badge-delivered {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .badge-cancelled {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 900px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            opacity: 0.7;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .order-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .detail-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .detail-section h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .detail-item {
+            margin-bottom: 8px;
+        }
+
+        .detail-item strong {
+            color: #555;
+        }
+
+        .order-items {
+            margin-top: 20px;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-price {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-card i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            font-size: 2rem;
+            color: #333;
+        }
+
+        .stat-card p {
+            margin: 5px 0 0;
+            color: #666;
+        }
+
+        .status-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .filters-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .order-details {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 5% auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-cogs"></i> Admin Panel</h2>
+            </div>
+            <div class="sidebar-nav">
+                <a href="admin.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="categorias.html"><i class="fas fa-tags"></i> Categorias</a>
+                <a href="produtos.html"><i class="fas fa-box"></i> Produtos</a>
+                <a href="pedidos.html" class="active"><i class="fas fa-shopping-cart"></i> Pedidos</a>
+                <a href="usuarios.html"><i class="fas fa-users"></i> Usuários</a>
+                <a href="configuracoes.html"><i class="fas fa-cog"></i> Configurações</a>
+                <a href="indexs.html"><i class="fas fa-arrow-left"></i> Voltar ao Site</a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1><i class="fas fa-shopping-cart"></i> Gestão de Pedidos</h1>
+                <p>Visualize e processe os pedidos da sua loja</p>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h3 id="totalPedidos">0</h3>
+                    <p>Total de Pedidos</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-clock"></i>
+                    <h3 id="pedidosPendentes">0</h3>
+                    <p>Pedidos Pendentes</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-truck"></i>
+                    <h3 id="pedidosEnviados">0</h3>
+                    <p>Pedidos Enviados</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-dollar-sign"></i>
+                    <h3 id="receitaTotal">R$ 0</h3>
+                    <p>Receita Total</p>
+                </div>
+            </div>
+
+            <!-- Orders Management -->
+            <div class="content-card">
+                <div class="card-header">
+                    <h2>Lista de Pedidos</h2>
+                    <div>
+                        <button class="btn btn-primary" onclick="exportarPedidos()">
+                            <i class="fas fa-download"></i> Exportar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-container">
+                    <div class="search-box">
+                        <input type="text" id="searchPedido" placeholder="Buscar pedidos..." onkeyup="buscarPedidos()">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <select id="filtroStatus" class="filter-select" onchange="filtrarPorStatus()">
+                        <option value="">Todos os Status</option>
+                        <option value="pendente">Pendente</option>
+                        <option value="processando">Processando</option>
+                        <option value="enviado">Enviado</option>
+                        <option value="entregue">Entregue</option>
+                        <option value="cancelado">Cancelado</option>
+                    </select>
+                    <input type="date" id="filtroData" class="filter-select" onchange="filtrarPorData()">
+                </div>
+
+                <!-- Orders Table -->
+                <div class="table-container">
+                    <table class="table" id="tabelaPedidos">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Cliente</th>
+                                <th>Data</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Itens</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Pedidos serão carregados aqui -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal para Detalhes do Pedido -->
+    <div id="modalPedido" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitulo">Detalhes do Pedido</h3>
+                <span class="close" onclick="fecharModalPedido()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="order-details">
+                    <div class="detail-section">
+                        <h4><i class="fas fa-info-circle"></i> Informações do Pedido</h4>
+                        <div class="detail-item"><strong>ID:</strong> <span id="pedidoId"></span></div>
+                        <div class="detail-item"><strong>Data:</strong> <span id="pedidoData"></span></div>
+                        <div class="detail-item"><strong>Status:</strong> <span id="pedidoStatus"></span></div>
+                        <div class="detail-item"><strong>Valor Total:</strong> <span id="pedidoValor"></span></div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4><i class="fas fa-user"></i> Dados do Cliente</h4>
+                        <div class="detail-item"><strong>Nome:</strong> <span id="clienteNome"></span></div>
+                        <div class="detail-item"><strong>Email:</strong> <span id="clienteEmail"></span></div>
+                        <div class="detail-item"><strong>Telefone:</strong> <span id="clienteTelefone"></span></div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h4><i class="fas fa-map-marker-alt"></i> Endereço de Entrega</h4>
+                    <div class="detail-item"><strong>Endereço:</strong> <span id="enderecoCompleto"></span></div>
+                </div>
+
+                <div class="order-items">
+                    <h4><i class="fas fa-box"></i> Itens do Pedido</h4>
+                    <div id="itensPedido">
+                        <!-- Itens serão carregados aqui -->
+                    </div>
+                </div>
+
+                <div class="status-actions">
+                    <button class="btn btn-warning" onclick="atualizarStatus('processando')">
+                        <i class="fas fa-cog"></i> Processar
+                    </button>
+                    <button class="btn btn-info" onclick="atualizarStatus('enviado')">
+                        <i class="fas fa-truck"></i> Enviar
+                    </button>
+                    <button class="btn btn-success" onclick="atualizarStatus('entregue')">
+                        <i class="fas fa-check"></i> Entregar
+                    </button>
+                    <button class="btn btn-danger" onclick="atualizarStatus('cancelado')">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados dos pedidos (simulando localStorage)
+        let pedidos = JSON.parse(localStorage.getItem('pedidos')) || [
+            {
+                id: 1001,
+                cliente: {
+                    nome: 'João Silva',
+                    email: 'joao@email.com',
+                    telefone: '(11) 99999-9999'
+                },
+                data: '2024-01-15',
+                valor: 2499.99,
+                status: 'pendente',
+                endereco: {
+                    rua: 'Rua das Flores, 123',
+                    cidade: 'São Paulo',
+                    cep: '01234-567',
+                    estado: 'SP'
+                },
+                itens: [
+                    { nome: 'iPhone 15 Pro', quantidade: 1, preco: 2499.99 }
+                ]
+            },
+            {
+                id: 1002,
+                cliente: {
+                    nome: 'Maria Santos',
+                    email: 'maria@email.com',
+                    telefone: '(11) 88888-8888'
+                },
+                data: '2024-01-14',
+                valor: 1899.99,
+                status: 'processando',
+                endereco: {
+                    rua: 'Av. Paulista, 456',
+                    cidade: 'São Paulo',
+                    cep: '01310-100',
+                    estado: 'SP'
+                },
+                itens: [
+                    { nome: 'MacBook Air M2', quantidade: 1, preco: 1899.99 }
+                ]
+            },
+            {
+                id: 1003,
+                cliente: {
+                    nome: 'Pedro Costa',
+                    email: 'pedro@email.com',
+                    telefone: '(11) 77777-7777'
+                },
+                data: '2024-01-13',
+                valor: 899.99,
+                status: 'enviado',
+                endereco: {
+                    rua: 'Rua Augusta, 789',
+                    cidade: 'São Paulo',
+                    cep: '01305-000',
+                    estado: 'SP'
+                },
+                itens: [
+                    { nome: 'iPad Air', quantidade: 1, preco: 899.99 }
+                ]
+            }
+        ];
+
+        let pedidoAtual = null;
+
+        // Inicializar página
+        document.addEventListener('DOMContentLoaded', function() {
+            carregarPedidos();
+            atualizarEstatisticas();
+        });
+
+        // Carregar pedidos na tabela
+        function carregarPedidos() {
+            const tbody = document.querySelector('#tabelaPedidos tbody');
+            tbody.innerHTML = '';
+
+            pedidos.forEach(pedido => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${pedido.id}</td>
+                    <td>${pedido.cliente.nome}</td>
+                    <td>${formatarData(pedido.data)}</td>
+                    <td>R$ ${pedido.valor.toFixed(2)}</td>
+                    <td>
+                        <span class="badge ${getStatusBadgeClass(pedido.status)}">
+                            ${getStatusText(pedido.status)}
+                        </span>
+                    </td>
+                    <td>${pedido.itens.length} item(s)</td>
+                    <td>
+                        <button class="btn btn-info btn-sm" onclick="verDetalhes(${pedido.id})">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-warning btn-sm" onclick="editarPedido(${pedido.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Funções auxiliares
+        function formatarData(data) {
+            return new Date(data).toLocaleDateString('pt-BR');
+        }
+
+        function getStatusBadgeClass(status) {
+            const classes = {
+                'pendente': 'badge-pending',
+                'processando': 'badge-processing',
+                'enviado': 'badge-shipped',
+                'entregue': 'badge-delivered',
+                'cancelado': 'badge-cancelled'
+            };
+            return classes[status] || 'badge-pending';
+        }
+
+        function getStatusText(status) {
+            const texts = {
+                'pendente': 'Pendente',
+                'processando': 'Processando',
+                'enviado': 'Enviado',
+                'entregue': 'Entregue',
+                'cancelado': 'Cancelado'
+            };
+            return texts[status] || 'Pendente';
+        }
+
+        // Atualizar estatísticas
+        function atualizarEstatisticas() {
+            const total = pedidos.length;
+            const pendentes = pedidos.filter(p => p.status === 'pendente').length;
+            const enviados = pedidos.filter(p => p.status === 'enviado').length;
+            const receita = pedidos.reduce((sum, p) => sum + p.valor, 0);
+
+            document.getElementById('totalPedidos').textContent = total;
+            document.getElementById('pedidosPendentes').textContent = pendentes;
+            document.getElementById('pedidosEnviados').textContent = enviados;
+            document.getElementById('receitaTotal').textContent = `R$ ${receita.toFixed(2)}`;
+        }
+
+        // Buscar pedidos
+        function buscarPedidos() {
+            const termo = document.getElementById('searchPedido').value.toLowerCase();
+            const rows = document.querySelectorAll('#tabelaPedidos tbody tr');
+
+            rows.forEach(row => {
+                const texto = row.textContent.toLowerCase();
+                row.style.display = texto.includes(termo) ? '' : 'none';
+            });
+        }
+
+        // Filtrar por status
+        function filtrarPorStatus() {
+            const status = document.getElementById('filtroStatus').value;
+            const rows = document.querySelectorAll('#tabelaPedidos tbody tr');
+
+            rows.forEach(row => {
+                const statusRow = row.cells[4].textContent.toLowerCase();
+                row.style.display = !status || statusRow.includes(status) ? '' : 'none';
+            });
+        }
+
+        // Filtrar por data
+        function filtrarPorData() {
+            const data = document.getElementById('filtroData').value;
+            if (!data) return;
+
+            const rows = document.querySelectorAll('#tabelaPedidos tbody tr');
+            const dataFiltro = new Date(data).toLocaleDateString('pt-BR');
+
+            rows.forEach(row => {
+                const dataRow = row.cells[2].textContent;
+                row.style.display = dataRow === dataFiltro ? '' : 'none';
+            });
+        }
+
+        // Ver detalhes do pedido
+        function verDetalhes(id) {
+            const pedido = pedidos.find(p => p.id === id);
+            if (!pedido) return;
+
+            pedidoAtual = pedido;
+
+            // Preencher dados do pedido
+            document.getElementById('pedidoId').textContent = `#${pedido.id}`;
+            document.getElementById('pedidoData').textContent = formatarData(pedido.data);
+            document.getElementById('pedidoStatus').innerHTML = `<span class="badge ${getStatusBadgeClass(pedido.status)}">${getStatusText(pedido.status)}</span>`;
+            document.getElementById('pedidoValor').textContent = `R$ ${pedido.valor.toFixed(2)}`;
+
+            // Preencher dados do cliente
+            document.getElementById('clienteNome').textContent = pedido.cliente.nome;
+            document.getElementById('clienteEmail').textContent = pedido.cliente.email;
+            document.getElementById('clienteTelefone').textContent = pedido.cliente.telefone;
+
+            // Preencher endereço
+            const endereco = `${pedido.endereco.rua}, ${pedido.endereco.cidade} - ${pedido.endereco.estado}, CEP: ${pedido.endereco.cep}`;
+            document.getElementById('enderecoCompleto').textContent = endereco;
+
+            // Preencher itens
+            const itensPedido = document.getElementById('itensPedido');
+            itensPedido.innerHTML = '';
+            
+            pedido.itens.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'item-row';
+                itemDiv.innerHTML = `
+                    <div class="item-info">
+                        <strong>${item.nome}</strong><br>
+                        Quantidade: ${item.quantidade}
+                    </div>
+                    <div class="item-price">R$ ${item.preco.toFixed(2)}</div>
+                `;
+                itensPedido.appendChild(itemDiv);
+            });
+
+            document.getElementById('modalPedido').style.display = 'block';
+        }
+
+        // Fechar modal
+        function fecharModalPedido() {
+            document.getElementById('modalPedido').style.display = 'none';
+            pedidoAtual = null;
+        }
+
+        // Atualizar status do pedido
+        function atualizarStatus(novoStatus) {
+            if (!pedidoAtual) return;
+
+            const index = pedidos.findIndex(p => p.id === pedidoAtual.id);
+            if (index !== -1) {
+                pedidos[index].status = novoStatus;
+                localStorage.setItem('pedidos', JSON.stringify(pedidos));
+                
+                carregarPedidos();
+                atualizarEstatisticas();
+                fecharModalPedido();
+                
+                alert(`Status do pedido #${pedidoAtual.id} atualizado para: ${getStatusText(novoStatus)}`);
+            }
+        }
+
+        // Editar pedido (placeholder)
+        function editarPedido(id) {
+            alert('Funcionalidade de edição em desenvolvimento');
+        }
+
+        // Exportar pedidos
+        function exportarPedidos() {
+            const csv = gerarCSV();
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'pedidos.csv';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Gerar CSV
+        function gerarCSV() {
+            const headers = ['ID', 'Cliente', 'Email', 'Data', 'Valor', 'Status', 'Itens'];
+            let csv = headers.join(',') + '\n';
+
+            pedidos.forEach(pedido => {
+                const itens = pedido.itens.map(item => `${item.nome} (${item.quantidade})`).join('; ');
+                const row = [
+                    pedido.id,
+                    pedido.cliente.nome,
+                    pedido.cliente.email,
+                    pedido.data,
+                    pedido.valor,
+                    pedido.status,
+                    `"${itens}"`
+                ];
+                csv += row.join(',') + '\n';
+            });
+
+            return csv;
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('modalPedido');
+            if (event.target === modal) {
+                fecharModalPedido();
+            }
+        }
+    </script>
+</body>
+</html>
